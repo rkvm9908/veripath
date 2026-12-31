@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: veripath-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/veripath}
+    username: ${DB_USERNAME:veripath}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

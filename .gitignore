@@ -1,0 +1,29 @@
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+.npm/
+
+# Java / Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db

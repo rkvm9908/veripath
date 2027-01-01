@@ -1,4 +1,3 @@
-
 spring:
   application:
     name: veripath-backend
@@ -18,16 +17,35 @@ spring:
 
 server:
   port: ${PORT:8080}
+
+  forward-headers-strategy: framework
+
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: ${SESSION_COOKIE_SAME_SITE:Lax}
+
   error:
     include-message: never
     include-binding-errors: never
     include-stacktrace: never
+
+app:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+
   endpoint:
     health:
       show-details: never

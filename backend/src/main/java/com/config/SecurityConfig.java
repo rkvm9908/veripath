@@ -59,7 +59,10 @@ public class SecurityConfig {
     ) {
         CookieCsrfTokenRepository repository =
                 CookieCsrfTokenRepository.withHttpOnlyFalse();
-
+        
+        repository.setCookieName("XSRF-TOKEN");
+        repository.setHeaderName("X-XSRF-TOKEN");
+        repository.setParameterName("_csrf");
         repository.setCookiePath("/");
 
         repository.setCookieCustomizer(cookie -> cookie

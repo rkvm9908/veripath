@@ -164,6 +164,7 @@ public class ScanHistoryServiceImpl implements ScanHistoryService {
         scanRecordRepository.delete(scan);
     }
 
+    
     private DetectionResultDetailResponse mapDetectionResult(
             DetectionResult result
     ) {
@@ -184,13 +185,14 @@ public class ScanHistoryServiceImpl implements ScanHistoryService {
                 result.getId(),
                 result.getClassification(),
                 result.getRiskScore(),
-                result.getConfidenceScore(),
-                result.getModelVersion(),
+                result.getProvider(),
+                result.getProviderModel(),
                 result.getCreatedAt(),
                 indicators,
                 explanation
         );
     }
+
 
     private RiskIndicatorResponse mapRiskIndicator(RiskIndicator indicator) {
         return new RiskIndicatorResponse(
@@ -203,13 +205,13 @@ public class ScanHistoryServiceImpl implements ScanHistoryService {
         );
     }
 
+
     private AiExplanationResponse mapAiExplanation(AiExplanation explanation) {
         return new AiExplanationResponse(
                 explanation.getId(),
                 explanation.getExplanation(),
-                explanation.getProvider(),
-                explanation.getModelName(),
                 explanation.getCreatedAt()
         );
     }
+
 }

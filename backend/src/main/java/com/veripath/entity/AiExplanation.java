@@ -1,3 +1,4 @@
+
 package com.veripath.entity;
 
 import jakarta.persistence.*;
@@ -18,12 +19,6 @@ public class AiExplanation {
 
     @Column(nullable = false, columnDefinition = "text")
     private String explanation;
-
-    @Column(nullable = false, length = 100)
-    private String provider;
-
-    @Column(name = "model_name", length = 150)
-    private String modelName;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -53,22 +48,6 @@ public class AiExplanation {
 
     public void setExplanation(String explanation) {
         this.explanation = explanation;
-    }
-
-    public String getProvider() {
-        return provider;
-    }
-
-    public void setProvider(String provider) {
-        this.provider = provider;
-    }
-
-    public String getModelName() {
-        return modelName;
-    }
-
-    public void setModelName(String modelName) {
-        this.modelName = modelName;
     }
 
     public Instant getCreatedAt() {

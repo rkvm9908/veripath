@@ -1,3 +1,4 @@
+
 package com.veripath.entity;
 
 import com.veripath.entity.enums.Classification;
@@ -25,11 +26,15 @@ public class DetectionResult {
     @Column(name = "risk_score", nullable = false, precision = 5, scale = 2)
     private BigDecimal riskScore;
 
-    @Column(name = "confidence_score", nullable = false, precision = 5, scale = 2)
+    // Gemini does not provide a calibrated model-confidence score.
+    @Column(name = "confidence_score", precision = 5, scale = 2)
     private BigDecimal confidenceScore;
 
-    @Column(name = "model_version", nullable = false, length = 100)
-    private String modelVersion;
+    @Column(name = "provider", nullable = false, length = 100)
+    private String provider;
+
+    @Column(name = "provider_model", nullable = false, length = 150)
+    private String providerModel;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -77,12 +82,20 @@ public class DetectionResult {
         this.confidenceScore = confidenceScore;
     }
 
-    public String getModelVersion() {
-        return modelVersion;
+    public String getProvider() {
+        return provider;
     }
 
-    public void setModelVersion(String modelVersion) {
-        this.modelVersion = modelVersion;
+    public void setProvider(String provider) {
+        this.provider = provider;
+    }
+
+    public String getProviderModel() {
+        return providerModel;
+    }
+
+    public void setProviderModel(String providerModel) {
+        this.providerModel = providerModel;
     }
 
     public Instant getCreatedAt() {

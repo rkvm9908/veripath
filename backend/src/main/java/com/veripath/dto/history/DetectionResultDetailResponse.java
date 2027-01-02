@@ -1,3 +1,4 @@
+
 package com.veripath.dto.history;
 
 import com.veripath.entity.enums.Classification;
@@ -11,8 +12,8 @@ public record DetectionResultDetailResponse(
         UUID resultId,
         Classification classification,
         BigDecimal riskScore,
-        BigDecimal confidenceScore,
-        String modelVersion,
+        String provider,
+        String providerModel,
         Instant createdAt,
         List<RiskIndicatorResponse> indicators,
         AiExplanationResponse aiExplanation

@@ -4,6 +4,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.veripath.dto.auth.VerifiedGoogleIdentity;
 
@@ -21,7 +22,7 @@ import java.util.List;
 public class GoogleTokenVerifierService implements GoogleTokenVerifier {
 
     private final GoogleIdTokenVerifier verifier;
-
+    @Autowired
     public GoogleTokenVerifierService(
             @Value("${app.google.client-id:}") String clientId
     ) {

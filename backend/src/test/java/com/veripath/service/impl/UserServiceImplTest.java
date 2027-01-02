@@ -1,13 +1,18 @@
+
 package com.veripath.service.impl;
 
 import com.veripath.dto.auth.VerifiedGoogleIdentity;
 import com.veripath.entity.AppUser;
 import com.veripath.repository.AppUserRepository;
+import com.veripath.security.TesterAccessPolicy;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -22,17 +27,23 @@ class UserServiceImplTest {
     @Mock
     private AppUserRepository appUserRepository;
 
+    @Mock
+    private TesterAccessPolicy testerAccessPolicy;
+
     @InjectMocks
     private UserServiceImpl userService;
 
     @Test
-    void shouldCreateNewUserFromVerifiedIdentity() {
+    void shouldCreateNewUserFromApprovedVerifiedIdentity() {
         VerifiedGoogleIdentity identity = new VerifiedGoogleIdentity(
                 "google-sub-123",
                 "  TEST@example.com ",
                 " Test User ",
                 "https://example.com/avatar.png"
         );
+
+        when(testerAccessPolicy.isAllowed("test@example.com"))
+                .thenReturn(true);
 
         when(appUserRepository.findByGoogleSubject("google-sub-123"))
                 .thenReturn(Optional.empty());
@@ -54,11 +65,12 @@ class UserServiceImplTest {
                 result.getProfileImageUrl()
         );
 
+        verify(testerAccessPolicy).isAllowed("test@example.com");
         verify(appUserRepository).save(any(AppUser.class));
     }
 
     @Test
-    void shouldUpdateExistingUserWithSameGoogleSubject() {
+    void shouldUpdateExistingApprovedUser() {
         AppUser existingUser = new AppUser();
         existingUser.setGoogleSubject("google-sub-123");
         existingUser.setEmail("old@example.com");
@@ -70,6 +82,9 @@ class UserServiceImplTest {
                 "Updated Name",
                 null
         );
+
+        when(testerAccessPolicy.isAllowed("new@example.com"))
+                .thenReturn(true);
 
         when(appUserRepository.findByGoogleSubject("google-sub-123"))
                 .thenReturn(Optional.of(existingUser));
@@ -88,7 +103,52 @@ class UserServiceImplTest {
         assertEquals("Updated Name", result.getFullName());
         assertNull(result.getProfileImageUrl());
 
+        verify(testerAccessPolicy).isAllowed("new@example.com");
         verify(appUserRepository).save(existingUser);
+    }
+
+    @Test
+    void shouldRejectUnapprovedNewUserBeforeDatabaseAccess() {
+        VerifiedGoogleIdentity identity = new VerifiedGoogleIdentity(
+                "google-sub-new",
+                "outsider@example.com",
+                "Unknown User",
+                null
+        );
+
+        when(testerAccessPolicy.isAllowed("outsider@example.com"))
+                .thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.registerOrUpdateVerifiedIdentity(identity)
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
+
+        verify(testerAccessPolicy).isAllowed("outsider@example.com");
+        verifyNoInteractions(appUserRepository);
+    }
+
+    @Test
+    void shouldRejectPreviouslyRegisteredUserWhenRemovedFromAllowlist() {
+        VerifiedGoogleIdentity identity = new VerifiedGoogleIdentity(
+                "google-sub-existing",
+                "removed@example.com",
+                "Existing User",
+                null
+        );
+
+        when(testerAccessPolicy.isAllowed("removed@example.com"))
+                .thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.registerOrUpdateVerifiedIdentity(identity)
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
+        verifyNoInteractions(appUserRepository);
     }
 
     @Test
@@ -102,6 +162,9 @@ class UserServiceImplTest {
                 "Test User",
                 null
         );
+
+        when(testerAccessPolicy.isAllowed("existing@example.com"))
+                .thenReturn(true);
 
         when(appUserRepository.findByGoogleSubject("google-sub-123"))
                 .thenReturn(Optional.empty());
@@ -126,6 +189,9 @@ class UserServiceImplTest {
                 "Test User",
                 "http://example.com/avatar.png"
         );
+
+        when(testerAccessPolicy.isAllowed("test@example.com"))
+                .thenReturn(true);
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,

@@ -1,9 +1,12 @@
+
 package com.veripath.service.impl;
 
 import com.veripath.dto.auth.VerifiedGoogleIdentity;
 import com.veripath.entity.AppUser;
 import com.veripath.repository.AppUserRepository;
+import com.veripath.security.TesterAccessPolicy;
 import com.veripath.service.UserService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +22,14 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final AppUserRepository appUserRepository;
+    private final TesterAccessPolicy testerAccessPolicy;
 
-    public UserServiceImpl(AppUserRepository appUserRepository) {
+    public UserServiceImpl(
+            AppUserRepository appUserRepository,
+            TesterAccessPolicy testerAccessPolicy
+    ) {
         this.appUserRepository = appUserRepository;
+        this.testerAccessPolicy = testerAccessPolicy;
     }
 
     @Override
@@ -58,6 +66,17 @@ public class UserServiceImpl implements UserService {
                 "Email",
                 320
         ).toLowerCase(Locale.ROOT);
+
+        /*
+         * Enforce access for both new and existing accounts.
+         * This must happen before any user lookup or persistence.
+         */
+        if (!testerAccessPolicy.isAllowed(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Access is restricted to approved testers."
+            );
+        }
 
         String fullName = normalizeRequired(
                 identity.fullName(),

@@ -40,6 +40,16 @@ app:
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
+  detection:
+    gemini:
+      enabled: ${GEMINI_ENABLED:false}
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:}
+      connect-timeout: ${GEMINI_CONNECT_TIMEOUT:5s}
+      read-timeout: ${GEMINI_READ_TIMEOUT:30s}
+      max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:1200}
+      max-input-characters: ${GEMINI_MAX_INPUT_CHARACTERS:12000}
+      
 management:
   endpoints:
     web:
